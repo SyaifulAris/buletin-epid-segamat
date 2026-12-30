@@ -1,8 +1,10 @@
 // Susun atur setiap halaman buletin (A4 menegak, inci).
-import { MW as W, MH as H, latar, TIADA } from './tema.js';
+import { MW as W, MH as H, latar, TIADA, gambarLalai, kunciSeni } from './tema.js';
+import { setData } from './adegan.js';
 import { urai, tinggi, lebar } from './lukis.js';
 import { f0, RINGKAS, NAMA, KUMPULAN, ancaman, aras, julatPenuh, tarikhME, mukimCantik, pbj } from './model.js';
 import { INFO } from './poster.js';
+const TB = { ancaman: 2.5, denggi: 3.7, lokaliti: 2.4, zoonotik: 3.55, ageili: 3.55, wabak: 3.1, jadual: 1.55, notifikasi: 1.55, belakang: 2.95 };
 const L0 = .55, CW = W - 2 * L0;
 const svgCache = new Map(); let svgSemua;
 async function ikon(n, warna) { const k = n + warna; if (!svgCache.has(k)) svgCache.set(k, (async () => { const s = (await (svgSemua ??= fetch('data/ikon.json').then(r => r.json())))[n].replace('<svg ', '<svg width="256" height="256" ').replace(/fill="currentColor"/, `fill="${warna}"`); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 0, 0, 256, 256); return c.toDataURL('image/png'); })()); return svgCache.get(k); }
@@ -10,15 +12,17 @@ const beza = (a, b) => { const d = a - b; return d ? (d > 0 ? '+' : '−') + f0(
 const bulat = m => { const u = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50, 100, 150, 200, 250, 500, 1000].find(x => m / x <= 4.6) || Math.ceil(m / 4 / 500) * 500; return [Math.max(u * 2, Math.ceil(m * 1.08 / u) * u), u]; };
 
 export async function binaBuletin(X) {
-  const { M, t, tet, ov, asas, sejarah, geo, poster } = X, th = M.tahun, me = M.me, lalu = th - 1, nM = pbj.bilMinggu(th), par = tet.paras;
+  const { M, t, tet, ov, asas, sejarah, geo, poster, gambar = {} } = X, th = M.tahun, me = M.me, lalu = th - 1, nM = pbj.bilMinggu(th), par = tet.paras;
   M.wk = sejarah[th] || {}; const wkL = { denggi: asas.asasDenggi.mingguan[lalu], ...(sejarah[lalu] || {}) }, Pn = id => M.p[id] || { mg: 0, kum: 0, mati: 0, mgLalu: 0, kumLalu: 0, matiLalu: 0 };
+  setData({ geo, mukim: M.denggi?.mukim, me, siri: Object.fromEntries(['denggi', 'hfmd', 'age', 'ili', 'lepto'].map(k => { const v = Array.from({ length: nM }, (_, i) => M.wk[k]?.[i] ?? null); if (v[me - 1] == null && M.p[k]) v[me - 1] = M.p[k].mg; return [k, v]; })) });
   const anc = ancaman(M, par, INFO), PL = '#FFFFFF', hal = [];
   const R = (x, y, w, h, f, o = {}) => ({ k: 'rect', x, y, w, h, f, ...o });
   const T = (x, y, w, isi, o = {}) => { const c = o.c || t.tx, { id, ...z } = o, teks = id && ov[id] != null ? ov[id] : isi; return { k: 'txt', x, y, w, s: 12, c, ...z, ...(id ? { id, teks, asal: isi } : {}), p: Array.isArray(teks) ? teks : urai(teks, { hc: o.hc || t.amb, c }) }; };
   const halaman = (id, nama, tajuk, o = {}) => {
     const L = []; if (!o.bebas) L.push(T(L0, .42, 4, tet.namaPendek, { s: 11, b: true, induk: true, nama: 'Kepala: nama' }), T(W - L0 - 3.6, .42, 3.6, [[{ t: `ME ${me}/${th}`, b: true, c: t.amb }, { t: '   ' + julatPenuh(th, me), c: t.tx }]], { s: 11, al: 'r', induk: true, nama: 'Kepala: ME dan tarikh' }), T(L0, H - .5, 5, tet.unit, { s: 10, c: t.tx2, induk: true, nama: 'Kaki: unit' }), { ...T(W - L0 - 1, H - .5, 1, [[{ t: String(hal.length + 1) }]], { s: 10, b: true, al: 'r' }), induk: true, noHal: true });
     if (tajuk) L.push(T(L0, o.ty ?? .95, CW, tajuk, { id: id + '.tajuk', s: 36, m: true, h: o.th || 1.35, ls: .98, tajuk: true }));
-    const h = { id, nama, L, induk: !o.bebas, mod: o.mod || null, seni: o.seni || null, latar: s => latar(t, o.mod || null, o.seni || null, s), kunciLatar: [t.id, o.mod, o.seni].join('-'), nota: o.nota || '' }; hal.push(h); return h; };
+    const asalG = gambarLalai(t, id, o.seni), seni = gambar[id] == null ? asalG : gambar[id] === 'tiada' ? null : gambar[id], mod = !seni ? null : o.mod === 'muka' || o.mod === 'poster' ? o.mod : o.mod && seni === o.seni && !t.adegan ? 'jalur' : 'kepala:' + (TB[id] || 3.4);
+    const h = { id, nama, L, induk: !o.bebas, seni, bolehGambar: !o.tanpaGambar, latar: s => latar(t, mod, seni, s), kunciLatar: [t.id, mod, kunciSeni(seni)].join('-'), nota: o.nota || '' }; hal.push(h); return h; };
   const kepala = (L, x, y, w, a, b) => L.push(T(x, y, w, [[{ t: a, b: true, s: 15 }, ...(b ? [{ t: '   ' + b, c: t.tx2, s: 11 }] : [])]], { nama: 'Subtajuk: ' + a }));
   const tiga = (L, y, id) => { const x = Pn(id), r = []; const tm = (n, m) => f0(n) + (m ? `(${m})` : ''); [[f0(x.mg), `kes ME ${me}`, t.amb], [tm(x.kum, x.mati), `kumulatif ${th}`, t.tx], ...(x.tiadaLalu ? [] : [[tm(x.kumLalu, x.matiLalu), `kumulatif ${lalu}`, t.tx2]])].forEach(([a, b, c]) => r.push({ t: a + ' ', m: true, s: 26, c }, { t: b + '      ', s: 12, c: c === t.tx2 ? t.tx2 : t.tx })); L.push(T(L0, y, CW, [r], { nama: 'Angka ringkas ' + id })); };
   const carta = (L, y, h, id, o = {}) => { const k = M.wk[id] || [], l = o.tanpaLalu ? null : wkL[id], p = par[id], g = o.garis || (p ? [{ n: `Purata (${p.mean})`, a: p.mean, c: t.tx2, d: 1 }, { n: `Amaran (${p.alert})`, a: p.alert, c: t.amb }, { n: `Tindakan (${p.action})`, a: p.action, c: t.tx }] : []); const v = Array.from({ length: me }, (_, i) => k[i] ?? null); if (v[me - 1] == null) v[me - 1] = Pn(id).mg;
@@ -29,9 +33,9 @@ export async function binaBuletin(X) {
   { const a = anc[0], seni = INFO[a.id]?.seni || 'virus', h = halaman('muka', 'Muka depan', null, { bebas: true, mod: 'muka', seni, nota: 'Tajuk dipilih automatik daripada isu paling membimbangkan minggu ini.' }), L = h.L;
     L.push(R(L0, .42, 1.98, .86, PL, { r: .08, nama: 'Plat logo' }), { k: 'img', u: 'img/kkm.png', x: L0 + .07, y: .48, w: .99, h: .74, alt: 'Kementerian Kesihatan Malaysia' }, { k: 'img', u: 'img/membantu.png', x: L0 + 1.13, y: .48, w: .775, h: .74, alt: 'Kami Sedia Membantu' });
     L.push(T(2.72, .45, 3.45, [[{ t: tet.nama1, s: 14 }], [{ t: tet.nama2, s: 20, b: true }], [{ t: tet.pejabat, s: 11 }]], { h: .85 }), T(W - L0 - 1.9, .36, 1.9, [[{ t: 'ME ', s: 24 }, { t: String(me), s: 48, c: t.amb }]], { m: true, al: 'r' }), T(W - L0 - 2.4, 1.17, 2.4, julatPenuh(th, me), { s: 11, al: 'r' }));
-    L.push(T(L0, 6.35, CW, `${a.muka[0]}\n${a.muka[1]}`, { id: 'muka.tajuk', s: 69, m: true, ls: .95, h: 2.4 }));
+    const atas = t.susun === 'atas'; L.push(T(L0, atas ? 1.55 : 6.35, CW, `${a.muka[0]}\n${a.muka[1]}`, { id: 'muka.tajuk', s: 69, m: true, ls: .95, h: 2.4 }));
     const m = L[L.length - 1]; if (m.p[1]) m.p[1].forEach(r => r.c = t.gelap ? t.tx : t.red);
-    L.push(T(L0, 8.87, CW, `**${a.h}.** ${a.t}`, { id: 'muka.lead', s: 17, h: .85 }));
+    L.push(T(L0, atas ? 4.02 : 8.87, CW, `**${a.h}.** ${a.t}`, { id: 'muka.lead', s: 17, h: .85 }));
     L.push(R(0, 9.85, W, H - 9.85, t.bg2, { a: t.gelap ? .85 : 1, nama: 'Jalur sorotan' }));
     const S = ['denggi', 'lepto', 'hfmd', 'tb', 'age', 'ili'].filter(i => M.p[i]), cw = CW / S.length;
     S.forEach((i, n) => { const x = Pn(i), X0 = L0 + n * cw, d = x.kum - x.kumLalu; L.push(T(X0, 9.98, cw, RINGKAS[i], { b: true }), T(X0, 10.2, cw, f0(x.mg), { s: 32, m: true, c: aras(x.mg, par[i]) >= 2 ? t.amb : t.tx }), T(X0, 10.8, cw, [[{ t: `Kumulatif ${f0(x.kum)}${x.mati ? `(${x.mati})` : ''}` }], ...(x.tiadaLalu ? [] : [[{ t: beza(x.kum, x.kumLalu), b: true, c: d > 0 ? t.org : t.grn }, { t: ` vs ${lalu}`, c: t.tx2 }]])], { s: 11 })); });
@@ -89,7 +93,7 @@ export async function binaBuletin(X) {
 
   // ---- Poster
   for (let i = 0; i < poster.length; i++) { const p = poster[i], pid = `poster${i + 1}`;
-    if (p.jenis === 'imej') { if (!p.imej) continue; const h = halaman(pid, `Poster ${i + 1}: imej sendiri`, null, { bebas: true }), r = Math.min((W - .6) / p.w, (H - .6) / p.h); h.L.push({ k: 'img', u: p.imej, x: (W - p.w * r) / 2, y: (H - p.h * r) / 2, w: p.w * r, h: p.h * r, alt: 'Poster hebahan' }); continue; }
+    if (p.jenis === 'imej') { if (!p.imej) continue; const h = halaman(pid, `Poster ${i + 1}: imej sendiri`, null, { bebas: true, tanpaGambar: true }), r = Math.min((W - .6) / p.w, (H - .6) / p.h); h.L.push({ k: 'img', u: p.imej, x: (W - p.w * r) / 2, y: (H - p.h * r) / 2, w: p.w * r, h: p.h * r, alt: 'Poster hebahan' }); continue; }
     const I = INFO[p.topik], x = M.p[p.topik], kaki = L => { L.push(R(L0, H - 1.22, 1.62, .72, PL, { r: .07, nama: 'Plat logo' }), { k: 'img', u: 'img/kkm.png', x: L0 + .06, y: H - 1.17, w: .83, h: .62, alt: 'KKM' }, { k: 'img', u: 'img/membantu.png', x: L0 + .93, y: H - 1.17, w: .65, h: .62, alt: 'Kami Sedia Membantu' }, T(L0 + 1.8, H - 1.22, 3.9, [[{ t: tet.unit, b: true, s: 12 }], [{ t: tet.telefon, m: true, s: 20, c: t.amb }]], { h: .72, va: 'm' })); if (tet.qr) L.push(R(W - L0 - .78, H - 1.28, .78, .78, PL, { r: .05 }), { k: 'img', u: 'img/qr-fb.png', x: W - L0 - .73, y: H - 1.23, w: .68, h: .68, alt: 'QR Facebook' }); };
     if (p.jenis === 'hero') { const h = halaman(pid, `Poster: ${I.nama}`, null, { bebas: true, mod: 'poster', seni: I.seni }), L = h.L;
       L.push(R(L0, .42, lebar('AMARAN KESIHATAN', 15, 'm') * 1.12 + .3, .38, t.drd, { r: .06 }), T(L0 + .15, .42, 3, 'AMARAN KESIHATAN', { s: 15, m: true, h: .38, va: 'm', c: t.on, id: pid + '.label' }), T(L0, 5.02, CW, I.hero, { id: pid + '.tajuk', s: 54, m: true, ls: .96, h: 1.75 }), T(L0, 6.86, CW, I.lead, { id: pid + '.lead', s: 16.5, h: .62 }));
