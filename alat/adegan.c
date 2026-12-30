@@ -152,6 +152,6 @@ int main(int c,char**g){SC=atoi(g[1]);CM=atoi(g[2]);int W=atoi(g[3]),Hh=atoi(g[4
  for(int y=0;y<Hh;y++)for(int x=0;x<W;x++)SAMP(x+.3f,y+.3f,B1[y*W+x]);
  #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<Hh;y++)for(int x=0;x<W;x++){V s=B1[y*W+x];F kn=0;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){int X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=Hh)continue;V d=sub(B1[Y*W+X],s);kn=mx(kn,mx(fabsf(sqrtf(mx(B1[Y*W+X].x,0))-sqrtf(mx(s.x,0))),mx(fabsf(sqrtf(mx(B1[Y*W+X].y,0))-sqrtf(mx(s.y,0))),fabsf(sqrtf(mx(B1[Y*W+X].z,0))-sqrtf(mx(s.z,0))))));}
-  if(AA>1&&kn>.06f){V q;SAMP(x+.8f,y+.3f,q);s=add(s,q);SAMP(x+.3f,y+.8f,q);s=add(s,q);SAMP(x+.8f,y+.8f,q);s=add(s,q);s=mul(s,.25f);}
+  if(AA>1&&kn>.06f){V zz;SAMP(x+.8f,y+.3f,zz);s=add(s,zz);SAMP(x+.3f,y+.8f,zz);s=add(s,zz);SAMP(x+.8f,y+.8f,zz);s=add(s,zz);s=mul(s,.25f);}
   unsigned char*P=o+3*(y*W+x);F gn=(SC==2||SC==4)?0:(hs(x,y,9)-.5f)*.018f;P[0]=255*cl(powf(mx(s.x,0),.4545f)+gn,0,1);P[1]=255*cl(powf(mx(s.y,0),.4545f)+gn,0,1);P[2]=255*cl(powf(mx(s.z,0),.4545f)+gn,0,1);}
  printf("P6\n%d %d\n255\n",W,Hh);fwrite(o,1,W*Hh*3,stdout);}
