@@ -36,3 +36,9 @@ dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,9
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:899px){body[data-tab=sunting] #badan{display:flex;flex-direction:column}body[data-tab=sunting] #hal{order:-1;display:block;padding:14px 16px!important}body[data-tab=sunting] .hal{width:min(62vw,270px);margin:auto}body[data-tab=sunting] .hal:not([data-pilih]){display:none}}
 @media(max-width:520px){nav button{white-space:nowrap;font-size:14px;padding:8px 5px}}
+#senarai-tema h3{grid-column:1/-1;margin:10px 0 -4px}
+.galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+.gb{align-self:start;background:none;padding:0;min-height:0;text-align:left;font-size:12.5px;line-height:1.25;border-radius:4px}
+.gb i,.gb img,.gb canvas{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background-color:rgba(128,128,128,.16);font-style:normal;margin-bottom:4px}
+.gb .kecil{background-image:url(../seni/kecil.webp);background-size:300% 800%}
+.gb[aria-pressed=true] i,.gb[aria-pressed=true] img,.gb[aria-pressed=true] canvas{outline:3px solid #D3141A;outline-offset:2px}

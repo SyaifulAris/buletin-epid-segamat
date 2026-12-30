@@ -1,4 +1,5 @@
 import { TEMA, cariTema, semakImej } from './tema.js';
+import { ADEGAN, lukisData } from './adegan.js';
 import { muatFon, keKanvas, kePDF } from './lukis.js';
 import { binaBuletin } from './halaman.js';
 import { bina, kemasSejarah, kemasMukim, julatPenuh, RINGKAS, den, pbj } from './model.js';
@@ -8,11 +9,11 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TET = { namaPendek: 'Segamat Weekly Epidemiological Review', nama1: 'Segamat District Weekly', nama2: 'Epidemiological Review', pejabat: 'Pejabat Kesihatan Daerah Segamat, Unit Survelan', unit: 'Unit Survelan, Pejabat Kesihatan Daerah Segamat', telefon: '07-931 3355', telCDC: '07-931 3357 (samb. 209)', emel: 'cdc_pkdsgt@moh.gov.my', web: 'jknjohor.moh.gov.my/pkdsegamat/', alamat: 'Unit Survelan, PKD Segamat\nJalan Gudang Ubat, 85000 Segamat, Johor',
   penasihat: 'Dr Mohd Ridzuan Bin Mohd Lutpi | Pegawai Kesihatan Daerah', jk: 'Lt. Kol. Bersekutu (PA) Dr. Mohd Khairul Anwar Bin Kamdi | Pegawai Epidemiologi\nDr Mohd Syaiful Bin Mohd Aris | Pegawai Perubatan Epidemiologi\nDr Nurul Arliya Shahidah Binti Abd Kadir | Pegawai Perubatan\nDr. Muhammad Hasif Bin Badrulhisham | Pegawai Perubatan\nPn. Suraya Binti Sulaiman | Pen. Peg. Kes. Persekitaran Kanan', editor: 'En. Mohd Fadzly Bin Zainuddin (Ketua)\nEn. Ruhaizan Bin Ruwandi\nPn Shahiza Azida Binti Abd Wahab\nEn. Iskandar Zulkarnain Bin Abu Bakar\nEn. Faide Bin Dezon\nEn Mohd Azlan Bin Sam', qr: true, sorok: [] };
-const Z = { tema: 'merah', tab: 'buletin', ov: {}, poster: { bil: 2, auto: true, p: [{ jenis: 'hero', topik: 'denggi' }, { jenis: 'tindakan', topik: 'denggi' }] } };
+const Z = { tema: 'merah', tab: 'buletin', ov: {}, gambar: {}, poster: { bil: 2, auto: true, p: [{ jenis: 'hero', topik: 'denggi' }, { jenis: 'tindakan', topik: 'denggi' }] } };
 let asas, geo, G, M, tet, sejarah, mukimSejarah = {}, B, pilih = null, tunggu = {}, versi = 0, muatTurun = null;
 const kunciME = () => `${M.tahun}-${M.me}`, toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('ada'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('ada'), 3200); };
 const bungkus = o => { try { return structuredClone(o); } catch { return JSON.parse(JSON.stringify(o)); } };
-const simpanZ = () => simpan('z', { tema: Z.tema, ov: Z.ov, poster: Z.poster });
+const simpanZ = () => simpan('z', { tema: Z.tema, ov: Z.ov, gambar: Z.gambar, poster: Z.poster });
 
 async function mula() {
   const j = u => fetch(u).then(r => r.json()); let ad; [asas, geo, G, ad] = await Promise.all([j('data/asas-buletin.json'), j('data/mukim.json'), j('data/lokaliti.json'), j('data/asas.json'), muatFon(), semakImej()]); asas.asasDenggi = ad;
@@ -21,7 +22,7 @@ async function mula() {
   ikat(); tab(Z.tab); await bangun(); if ('serviceWorker' in navigator && isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 function posterSah() { const t = Z.poster; const top = B?.anc?.map(a => topikDari(a.id)).find(Boolean) || topikDari('denggi'); return t.p.slice(0, t.bil).map(p => ({ ...p, topik: t.auto ? top : p.topik })); }
-const bahan = (t, p) => ({ M, t, tet, ov: Z.ov[kunciME()] || {}, asas, sejarah, geo, poster: p });
+const bahan = (t, p) => ({ M, t, tet, ov: Z.ov[kunciME()] || {}, asas, sejarah, geo, gambar: Z.gambar, poster: p });
 async function bina1(t) { let b = await binaBuletin({ ...bahan(t, []) }); B = { ...B, anc: b.anc }; return binaBuletin(bahan(t, posterSah())); }
 async function bangun() {
   const v = ++versi; const b = await bina1(cariTema(Z.tema)); if (v !== versi) return; B = b; M.wk = undefined;
@@ -41,8 +42,9 @@ let kunciTema = '';
 async function pLatar() {
   const k = kunciME() + M.dijana + JSON.stringify(Z.ov[kunciME()] || {}), e = $('#senarai-tema');
   if (k === kunciTema && e.children.length) { $$('.tema').forEach(b => b.setAttribute('aria-pressed', b.dataset.tema === Z.tema)); return; } kunciTema = k;
-  e.innerHTML = TEMA.map(t => `<button type="button" class="tema" data-tema="${t.id}" aria-pressed="${t.id === Z.tema}"><canvas></canvas>${esc(t.nama)}</button>`).join('');
-  for (const t of TEMA) { if (kunciTema !== k) return; const h = (await binaBuletin(bahan(t, []))).semua && (await binaBuletin({ ...bahan(t, []), tet: { ...tet, sorok: [] } })).hal[0]; await keKanvas(h, $(`[data-tema="${t.id}"] canvas`), 280, 50); await new Promise(r => setTimeout(r)); }
+  const kad = t => `<button type="button" class="tema" data-tema="${t.id}" aria-pressed="${t.id === Z.tema}"><canvas></canvas>${esc(t.nama)}</button>`, A = TEMA.filter(t => t.adegan), O = TEMA.filter(t => !t.adegan);
+  e.innerHTML = `<h3>Bergambar: setiap halaman ada gambar</h3>${A.map(kad).join('')}<h3>Organisma 3D: tukar warna dan corak</h3>${O.map(kad).join('')}`;
+  for (const t of [...A, ...O]) { if (kunciTema !== k) return; const h = (await binaBuletin({ ...bahan(t, []), gambar: {}, tet: { ...tet, sorok: [] } })).hal[0]; await keKanvas(h, $(`[data-tema="${t.id}"] canvas`), 280, 50); await new Promise(r => setTimeout(r)); }
 }
 // ---------- Poster ----------
 function pPoster() {
@@ -113,8 +115,17 @@ async function simpanTet() {
 function pSunting() {
   const h = B?.hal.find(x => x.id === pilih), e = $('#t-sunting'); if (!h) { e.innerHTML = ''; return; } const L = h.L.filter(o => o.id);
   e.innerHTML = `<h2>${esc(h.nama)}</h2>${L.length ? '<p class="ket">Ubah teks di bawah. Letak **dua bintang** untuk tebal berwarna. Saiz huruf mengecil sendiri supaya muat.</p>' : '<p class="ket">Halaman ini dijana terus daripada data dan tiada teks untuk disunting.</p>'}${L.map((o, i) => `<label for="e-${i}">Teks ${i + 1}</label><textarea id="e-${i}" data-ov="${o.id}" rows="${Math.min(6, o.teks.split('\n').length + Math.floor(o.teks.length / 42))}">${esc(o.teks)}</textarea>`).join('')}
-  <div class="baris"><button type="button" class="kedua" data-pg="${h.id}">Kongsi halaman ini sebagai gambar</button>${L.some(o => o.teks !== o.asal) ? '<button type="button" class="kedua" id="b-asal">Pulihkan teks asal</button>' : ''}<button type="button" class="kedua" data-tab="buletin">Selesai</button></div>`;
+  <div class="baris"><button type="button" class="kedua" data-pg="${h.id}">Kongsi halaman ini sebagai gambar</button>${L.some(o => o.teks !== o.asal) ? '<button type="button" class="kedua" id="b-asal">Pulihkan teks asal</button>' : ''}<button type="button" class="kedua" data-tab="buletin">Selesai</button></div>${h.bolehGambar ? pilihGambar(h) : ''}`;
+  $$('#t-sunting canvas[data-kg]').forEach(k => { const [n, s] = k.dataset.kg.split('-'), g = lukisData(n, +s, false, cariTema(Z.tema), 320); k.width = 160; k.height = 120; const c = k.getContext('2d'); c.fillStyle = cariTema(Z.tema).bg; c.fillRect(0, 0, 160, 120); c.drawImage(g, 0, 0, 160, 120); });
 }
+// Galeri gambar latar bagi satu halaman
+function pilihGambar(h) {
+  const t = cariTema(Z.tema), kini = Z.gambar[h.id], b = (v, isi, n) => `<button type="button" class="gb" data-gb="${v}" aria-pressed="${(kini ?? '') === v}" title="${esc(n)}">${isi}<span>${esc(n)}</span></button>`, S = Object.entries(ADEGAN).filter(([, a]) => !a.data).map(([k]) => k);
+  return `<h3>Gambar latar halaman ini</h3><p class="ket">Pilih gambar lain, atau guna gambar anda sendiri. Teks kekal boleh dibaca kerana gambar dipudarkan di belakangnya.</p>
+  <label class="pilih">${kini?.startsWith('data:') ? 'Tukar gambar sendiri' : 'Guna gambar sendiri'}<small>JPG atau PNG. Disimpan dalam peranti ini sahaja.</small><input type="file" accept="image/*" id="f-gambar" hidden></label>
+  <div class="galeri">${b('', '<i>Asal</i>', 'Asal templat')}${b('tiada', '<i>Tiada</i>', 'Corak sahaja')}${S.flatMap((k, r) => [1, 2, 3].map(s => b(`${k}-${s}`, `<i class="kecil" style="background-position:${(s - 1) * 50}% ${r / 7 * 100}%"></i>`, `${ADEGAN[k].n} ${s}`))).join('')}${['peta', 'kota'].flatMap(k => [1, 2, 3].map(s => b(`${k}-${s}`, `<canvas data-kg="${k}-${s}"></canvas>`, `${ADEGAN[k].n} ${s}`))).join('')}${[['nyamuk', 'Nyamuk'], ['bakteria', 'Bakteria'], ['lepto', 'Leptospira'], ['virus', 'Virus']].map(([k, n]) => b(k, `<img src="seni/${t.art}-${k}.webp" alt="" loading="lazy">`, n)).join('')}</div>`;
+}
+async function tukarGambar(id, v) { if (v) Z.gambar[id] = v; else delete Z.gambar[id]; await simpanZ(); await bangun(); }
 let tundaan; function tulis(id, v) { const k = kunciME(), h = B.hal.find(x => x.id === pilih), o = h?.L.find(z => z.id === id), O = Z.ov[k] ??= {}; if (o && v === o.asal) delete O[id]; else O[id] = v; clearTimeout(tundaan); tundaan = setTimeout(async () => { await simpanZ(); const ids = B.hal.map(x => x.id).join(), b = await bina1(cariTema(Z.tema)); if (b.hal.map(x => x.id).join() !== ids) return bangun(); B = b; const e = $(`.hal[data-id="${pilih}"] canvas`), hh = B.hal.find(x => x.id === pilih); if (e && hh) keKanvas(hh, e, Math.max(420, e.clientWidth * Math.min(2, devicePixelRatio)), 110); }, 350); }
 
 // ---------- Eksport ----------
@@ -142,17 +153,20 @@ async function besar(id) { const d = $('#dlg'), h = B.hal.find(x => x.id === id)
 function ikat() {
   document.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.tab) { if (d.tab === 'buletin') { pilih = null; $$('.hal').forEach(x => x.removeAttribute('data-pilih')); } tab(d.tab); }
-    else if (d.tema) { Z.tema = d.tema; await simpanZ(); pLatar(); await bangun(); }
+    else if ('gb' in d) tukarGambar(pilih, d.gb);
+    else if (d.tema) { Z.tema = d.tema; for (const k of Object.keys(Z.gambar)) if (!Z.gambar[k].startsWith('data:')) delete Z.gambar[k]; // gambar sendiri dikekalkan
+      await simpanZ(); pLatar(); await bangun(); }
     else if (d.buka) { pilih = d.buka; $$('.hal').forEach(x => x.toggleAttribute('data-pilih', x.dataset.id === pilih)); tab('sunting'); if (innerWidth < 900) scrollTo({ top: 0, behavior: 'smooth' }); }
     else if (d.besar) besar(d.besar); else if ('tutup' in d) $('#dlg').close(); else if (d.pg) { $('#dlg').open && $('#dlg').close(); eksport('jpg', d.pg); }
     else ({ 'b-ppt': () => eksport('ppt'), 'b-pdf': () => eksport('pdf'), 'b-jpg': () => eksport('jpg', pilih), 'b-jana': () => jana(), 'b-separa': () => jana(), 'b-app': dariDua, 'b-tet': simpanTet, 'b-asal': async () => { const o = Z.ov[kunciME()] || {}; B.hal.find(x => x.id === pilih).L.forEach(q => q.id && delete o[q.id]); await simpanZ(); bangun(); },
-      'b-simpan': () => sedia(new Blob([JSON.stringify({ jenis: 'buletin-epid', v: 1, M: { ...M, wk: undefined }, sejarah, mukimSejarah, tet, z: { tema: Z.tema, ov: Z.ov, poster: Z.poster } })], { type: 'application/json' }), nama('_data.json')),
+      'b-simpan': () => sedia(new Blob([JSON.stringify({ jenis: 'buletin-epid', v: 1, M: { ...M, wk: undefined }, sejarah, mukimSejarah, tet, z: { tema: Z.tema, ov: Z.ov, gambar: Z.gambar, poster: Z.poster } })], { type: 'application/json' }), nama('_data.json')),
       'b-reset': async () => { if (b.dataset.pasti) { await padamSemua(); location.reload(); } else { b.dataset.pasti = 1; b.textContent = 'Tekan sekali lagi untuk padam'; } } }[b.id] || (() => {}))(); });
   document.addEventListener('change', async e => { const t = e.target, d = t.dataset; try {
     if (t.id === 'f-data') { const f = [...t.files]; toast('Membaca fail…'); await terima(f); }
     else if (t.id === 'f-buka') { const j = JSON.parse(await t.files[0].text()); if (j.jenis !== 'buletin-epid' || !j.M?.p) throw new Error('Ini bukan fail data buletin.'); M = j.M; sejarah = j.sejarah; mukimSejarah = j.mukimSejarah || {}; tet = { ...tet, ...j.tet }; Object.assign(Z, j.z); for (const [k, v] of Object.entries({ M, sejarah, mukimSejarah, tet })) await simpan(k, v); await simpanZ(); await bangun(); toast('Data dibuka'); }
     else if (t.id === 'p-bil') { Z.poster.bil = +t.value; await simpanZ(); bangun(); } else if (t.id === 'p-auto') { if (!t.checked) posterSah().forEach((p, i) => Z.poster.p[i].topik = p.topik); Z.poster.auto = t.checked; await buangOvPoster(); bangun(); }
     else if (d.pj) { Z.poster.p[d.pj].jenis = t.value; await buangOvPoster(); bangun(); } else if (d.pt) { Z.poster.p[d.pt].topik = t.value; await buangOvPoster(); bangun(); }
+    else if (t.id === 'f-gambar') { const im = await createImageBitmap(t.files[0]), s = Math.min(1, 1600 / Math.max(im.width, im.height)), K = document.createElement('canvas'); K.width = Math.round(im.width * s); K.height = Math.round(im.height * s); const c = K.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, K.width, K.height); c.drawImage(im, 0, 0, K.width, K.height); await tukarGambar(pilih, K.toDataURL('image/jpeg', .86)); toast('Gambar anda digunakan pada halaman ini'); }
     else if (d.pi) { const im = await createImageBitmap(t.files[0]), s = Math.min(1, 2000 / Math.max(im.width, im.height)), K = document.createElement('canvas'); K.width = im.width * s; K.height = im.height * s; const c = K.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, K.width, K.height); c.drawImage(im, 0, 0, K.width, K.height); Object.assign(Z.poster.p[d.pi], { imej: K.toDataURL('image/jpeg', .9), w: K.width, h: K.height }); await simpanZ(); bangun(); }
     else if (t.id === 's-sid' || t.id === 's-sth') siri(); } catch (x) { toast(x.message); } });
   document.addEventListener('input', e => e.target.dataset.ov && tulis(e.target.dataset.ov, e.target.value));

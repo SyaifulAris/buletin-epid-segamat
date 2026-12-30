@@ -10,7 +10,7 @@ export async function kePPTX(hals, t, tajuk, maju) {
   P.defineSlideMaster({ title: 'KANDUNGAN', background: { data: await latar(t, null, null) }, objects: [...objek, { placeholder: { options: { name: 'title', type: 'title', x: .55, y: .95, w: MW - 1.1, h: 1.35, fontFace: 'Impact', fontSize: 36, color: h(t.tx), align: 'left', valign: 'top', margin: 0 }, text: '' } }], slideNumber: { x: MW - 1.55, y: MH - .5, w: 1, h: .25, align: 'right', fontSize: 10, bold: true, color: h(t.tx), fontFace: 'Calibri', margin: 0 } });
   P.defineSlideMaster({ title: 'KOSONG', background: { color: h(t.bg) } });
   for (let i = 0; i < hals.length; i++) {
-    maju?.(i + 1, hals.length); const H = hals[i], s = P.addSlide({ masterName: H.induk ? 'KANDUNGAN' : 'KOSONG' }); if (H.mod || !H.induk) s.background = { data: await H.latar() };
+    maju?.(i + 1, hals.length); const H = hals[i], s = P.addSlide({ masterName: H.induk ? 'KANDUNGAN' : 'KOSONG' }); if (H.seni || !H.induk) s.background = { data: await H.latar() };
     if (H.nota) s.addNotes(H.nota);
     for (const o of H.L) {
       if (o.induk) continue; const nm = o.nama ? { objectName: o.nama } : {}, isiF = o.f ? { fill: { color: h(o.f), transparency: Math.round((1 - (o.a ?? 1)) * 100) } } : {}, tepi = o.gc ? { line: { color: h(o.gc), width: 1.2 } } : {};
