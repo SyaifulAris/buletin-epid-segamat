@@ -47,3 +47,4 @@ dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,9
 .logo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.logo2 .pilih{padding:10px 8px;font-size:13.5px;border-width:1.5px}.logo2 .ada{border-style:solid}.logo2 .ada small{color:var(--hijau);font-weight:700}
 @media(max-width:899px){body[data-tab=lokaliti] #badan{display:flex;flex-direction:column}body[data-tab=lokaliti] #lok{order:-1;display:flex;overflow-x:auto;gap:14px;padding:14px 16px 4px;justify-content:safe center}#lok .hal{flex:none;width:min(74vw,320px)}}
 @media(max-width:620px){nav button{flex:none!important;padding:8px 10px}}
+#badan.penuh aside{display:none}
