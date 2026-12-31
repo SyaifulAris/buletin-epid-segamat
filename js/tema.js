@@ -1,4 +1,4 @@
-import { pecah, lukisData, versiData } from './adegan.js';
+import { pecah, lukisData, versiData, urlFoto, FOTO } from './adegan.js';
 // 20 templat latar: 10 bergambar adegan (adegan + susun muka depan) dan 10 organisma. Setiap satu: palet + corak halaman + pencahayaan ilustrasi 3D.
 // art: fail ilustrasi (gelap dirender khas; cerah guna set "putih" yang didarab dengan warna kertas).
 export const TEMA = [
@@ -23,6 +23,13 @@ export const TEMA = [
   { id: 'tikus', nama: 'Tikus Longkang', gelap: 1, adegan: 'tikus', susun: 'condong', art: 'hijau', bg: '#070B06', bg2: '#18220F', tx: '#F3F8EA', tx2: '#B0BF9C', red: '#F2402A', amb: '#BDE24C', mut: '#53693A', grn: '#74DC93', drd: '#6A1A10', org: '#FF8D4C', on: '#F9F5EA', hi: '#BDE24C' },
   { id: 'peta', nama: 'Peta 3D Segamat', adegan: 'peta', susun: 'atas', art: 'putih', bg: '#F4F7FA', bg2: '#DDE7EE', tx: '#0F1D2B', tx2: '#4A5D70', red: '#D5202B', amb: '#A73F00', mut: '#A9BECD', grn: '#0F7345', drd: '#8E1220', org: '#C1330F', on: '#FFFFFF', hi: '#0F1D2B' },
   { id: 'kota', nama: 'Kota Statistik', gelap: 1, adegan: 'kota', susun: 'bawah', art: 'ungu', bg: '#0B0818', bg2: '#1E1836', tx: '#F6F1FF', tx2: '#B5ABD0', red: '#FF4A54', amb: '#FFCB5E', mut: '#5D4F87', grn: '#70E0B2', drd: '#6B1E48', org: '#FF9166', on: '#FFF3EC', hi: '#FFCB5E' },
+  // ---- Templat foto: gambar penuh pada muka depan, potongan foto pada halaman lain
+  { id: 'fotofogging', nama: 'Fogging', gelap: 1, adegan: 'fotofogging', susun: 'penuh', corak: 'hijau', art: 'hijau', bg: '#07120F', bg2: '#14302A', tx: '#F2FBF7', tx2: '#A9C6BC', red: '#FF5440', amb: '#7FE3F5', mut: '#456C60', grn: '#6FE0A4', drd: '#0F4A55', org: '#FF9558', on: '#F2FBF7', hi: '#7FE3F5' },
+  { id: 'fotogotong', nama: 'Gotong-royong', gelap: 1, adegan: 'fotogotong', susun: 'penuh', corak: 'biru', art: 'biru', bg: '#0A0F1C', bg2: '#1A2540', tx: '#F5F7FF', tx2: '#AEB9D2', red: '#F2404A', amb: '#FFD15C', mut: '#4C5E88', grn: '#74DDA4', drd: '#8C1524', org: '#FF945C', on: '#FFF6EC', hi: '#FFD15C' },
+  { id: 'fotonyamuk', nama: 'Nyamuk Aedes', gelap: 1, adegan: 'fotonyamuk', susun: 'penuh', corak: 'jentik', art: 'hijau', bg: '#0A1205', bg2: '#1F3010', tx: '#F8FBEC', tx2: '#BECBA2', red: '#FF4B34', amb: '#D8F05A', mut: '#5C7638', grn: '#86E292', drd: '#7A1912', org: '#FF9A55', on: '#FFF7EA', hi: '#D8F05A' },
+  { id: 'fotolarva', nama: 'Jentik-jentik Dalam Bekas', gelap: 1, adegan: 'fotolarva', susun: 'penuh', corak: 'jentik', art: 'songket', bg: '#13110A', bg2: '#302B18', tx: '#FBF8EC', tx2: '#CDC5A6', red: '#FF5538', amb: '#F2D35E', mut: '#766C40', grn: '#92DB90', drd: '#6E3A10', org: '#FF9C52', on: '#FFF8E8', hi: '#F2D35E' },
+  { id: 'fotoperiksa', nama: 'Periksa Tempat Pembiakan', gelap: 1, adegan: 'fotoperiksa', susun: 'penuh', corak: 'biru', art: 'biru', bg: '#060F1C', bg2: '#132A48', tx: '#F0F7FF', tx2: '#A5BCD6', red: '#FF5147', amb: '#77CCFF', mut: '#3F638C', grn: '#6BE0B0', drd: '#12406F', org: '#FF9264', on: '#F0F7FF', hi: '#77CCFF' },
+  { id: 'fotojiran', nama: 'Bersih Kejiranan', adegan: 'fotojiran', susun: 'penuh', corak: 'pudina', art: 'putih', bg: '#F3FAF3', bg2: '#DDEEDF', tx: '#10281A', tx2: '#46604F', red: '#CC1F25', amb: '#8F3E00', mut: '#ACC8B3', grn: '#0E6B38', drd: '#14532D', org: '#B9310E', on: '#FFFFFF', hi: '#10281A' },
 ];
 // Gambar lalai setiap halaman bagi templat adegan
 const SUDUT = { muka: '1', ancaman: '2', denggi: '3', lokaliti: '1m', zoonotik: '2m', ageili: '3m', wabak: '1', jadual: '2', notifikasi: '3m', belakang: '2m' };
@@ -72,6 +79,8 @@ export function muatImej(url) {
 // Imej logo/QR/senarai adalah pilihan: jika fail tiada dalam folder img, ia ditinggalkan sahaja
 export const TIADA = new Set();
 export const semakImej = () => Promise.all(['kkm.png', 'membantu.png', 'rakan.png', 'qr-fb.png', 'qr-tiktok.png', 'notifikasi.jpg'].map(n => muatImej('img/' + n).catch(() => TIADA.add('img/' + n))));
+export const semakFoto = () => Promise.all(FOTO.map(f => muatImej(f.u).then(() => TIADA.delete(f.u)).catch(() => TIADA.add(f.u))));
+export const adaFoto = k => !k?.startsWith('foto') || !TIADA.has(urlFoto(k));
 const kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const latarCache = new Map();
 export const kunciSeni = s => !s ? '-' : s.length > 40 ? s.length + s.slice(-60) : pecah(s)?.data ? s + versiData : s;
@@ -84,7 +93,7 @@ export function latar(t, mod, seni, skala = 150) {
 async function bina(t, mod, seni, skala) {
   const W = Math.round(MW * skala), H = Math.round(MH * skala), K = kanvas(W, H), c = K.getContext('2d');
   c.fillStyle = t.bg; c.fillRect(0, 0, W, H);
-  c.save(); c.scale(skala / 150, skala / 150); CORAK[t.id](c, MW * 150, MH * 150, t); c.restore();
+  c.save(); c.scale(skala / 150, skala / 150); CORAK[t.corak || t.id](c, MW * 150, MH * 150, t); c.restore();
   const org = /^[a-z]+$/.test(seni || '');
   if (mod && seni && org && !t.adegan && !mod.startsWith('kepala')) {
     const im = await muatImej(`seni/${t.art}-${seni}.webp`);
@@ -107,19 +116,19 @@ async function bina(t, mod, seni, skala) {
 const terang = im => { const k = kanvas(24, 24), c = k.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0, 24, 24); const d = c.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; return s / 576; };
 // mod: 'muka' (ikut t.susun) | 'poster' | 'kepala:<tinggi inci>' | 'jalur' (= kepala)
 async function gambar(c, W, H, t, mod, seni, org) {
-  const P = pecah(seni), u = W / MW; let im, gelap;
-  if (P?.data) { im = lukisData(P.nama, P.sudut, P.cermin, t, 1300, mod === 'muka'); gelap = P.nama === 'kota' ? 1 : t.gelap; } else { im = await muatImej(P ? `seni/${P.nama}-${P.sudut}.webp` : org ? `seni/${t.art}-${seni}.webp` : seni); gelap = P ? P.gelap : org ? t.gelap : terang(im) < 118; }
+  const P = pecah(seni), u = W / MW; let im, gelap; if (P?.foto && !(await muatImej(urlFoto(P.nama)).catch(() => null))) return;
+  if (P?.data) { im = lukisData(P.nama, P.sudut, P.cermin, t, 1300, mod === 'muka'); gelap = P.nama === 'kota' ? 1 : t.gelap; } else { im = await muatImej(P?.foto ? urlFoto(P.nama) : P ? `seni/${P.nama}-${P.sudut}.webp` : org ? `seni/${t.art}-${seni}.webp` : seni); gelap = P?.foto ? t.gelap : P ? P.gelap : org ? t.gelap : terang(im) < 118; }
   const L = kanvas(W, H), l = L.getContext('2d'), iw = im.width, ih = im.height, muka = mod === 'muka', sus = muka ? t.susun || 'bawah' : null;
-  const [x, y, w, h] = (muka ? { bawah: [0, 0, MW, 7.1], atas: [0, 4.55, MW, 5.5], bulat: [2.3, 1.62, 5.5, 5.5], condong: [0, 1.5, MW, 5.8] }[sus] : mod === 'poster' ? [0, 0, MW, 5.9] : [1.75, 0, MW - 1.75, +(mod.split(':')[1] || 3.6)]).map(v => v * u);
+  const [x, y, w, h] = (muka ? { penuh: [0, 0, MW, MH], bawah: [0, 0, MW, 7.1], atas: [0, 4.55, MW, 5.5], bulat: [2.3, 1.62, 5.5, 5.5], condong: [0, 1.5, MW, 5.8] }[sus] : mod === 'poster' ? [0, 0, MW, 5.9] : [1.75, 0, MW - 1.75, +(mod.split(':')[1] || 3.6)]).map(v => v * u);
   l.save(); if (sus === 'bulat') { l.beginPath(); l.arc(x + w / 2, y + h / 2, w / 2, 0, 7); l.clip(); } else if (sus === 'condong') { l.beginPath(); l.moveTo(0, y + .95 * u); l.lineTo(W, y); l.lineTo(W, y + h - 1.35 * u); l.lineTo(0, y + h - .55 * u); l.clip(); } else { l.beginPath(); l.rect(x, y, w, h); l.clip(); }
-  const s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s; if (t.kelabu) l.filter = 'grayscale(1) contrast(1.1)'; if (P?.cermin && !P.data) { l.translate(2 * x + w, 0); l.scale(-1, 1); } l.drawImage(im, x + (w - dw) / 2, y + (h - dh) * (P ? .55 : .5), dw, dh); l.restore();
+  const s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s; if (t.kelabu) l.filter = 'grayscale(1) contrast(1.1)'; const fk = P?.foto ? P.f[P.sudut - 1] : null; if (P?.cermin && !P.data && !fk) { l.translate(2 * x + w, 0); l.scale(-1, 1); } if (fk) { const z = sus === 'penuh' ? 1 : fk[2] || 1, a = dw * z, b = dh * z, j = (p, q, r, f) => Math.min(p, Math.max(p + q - r, p + q / 2 - f * r)); l.drawImage(im, j(x, w, a, fk[0]), sus === 'penuh' ? y - (P.naik || 0) * h : j(y, h, b, fk[1]), a, b); } else l.drawImage(im, x + (w - dw) / 2, y + (h - dh) * (P ? .55 : .5), dw, dh); l.restore();
   if (!!gelap !== !!t.gelap && !(P?.data && P.nama === 'peta')) { l.globalCompositeOperation = 'source-atop'; l.fillStyle = rgba(t.bg, t.gelap ? .42 : .22); l.fillRect(0, 0, W, H); }
   l.globalCompositeOperation = 'destination-out'; const pudar = (x0, y0, x1, y1, z) => { const q = l.createLinearGradient(x0, y0, x1, y1); z.forEach(([p, a]) => q.addColorStop(p, `rgba(0,0,0,${a})`)); l.fillStyle = q; l.fillRect(0, 0, W, H); };
-  if (sus === 'bawah') { pudar(0, 0, 0, 1.75 * u, [[0, .72], [.55, .5], [1, 0]]); pudar(0, y, 0, y + h, [[.6, 0], [.86, .78], [1, 1]]); } else if (sus === 'atas') pudar(0, y, 0, y + h, [[0, 1], [.2, 0], [.88, 0], [1, .8]]);
+  if (sus === 'penuh') { const g = t.gelap; pudar(0, 0, 0, 1.9 * u, [[0, g ? .8 : .9], [.6, g ? .62 : .78], [1, 0]]); pudar(0, 4.7 * u, 0, 8.4 * u, [[0, 0], [.48, g ? .68 : .8], [1, P?.naik ? 1 : g ? .94 : .96]]); } else if (sus === 'bawah') { pudar(0, 0, 0, 1.75 * u, [[0, .72], [.55, .5], [1, 0]]); pudar(0, y, 0, y + h, [[.6, 0], [.86, .78], [1, 1]]); } else if (sus === 'atas') pudar(0, y, 0, y + h, [[0, 1], [.2, 0], [.88, 0], [1, .8]]);
   else if (sus) pudar(0, 5.3 * u, 0, 6.9 * u, [[0, 0], [.7, .72], [1, .9]]);
   else if (mod === 'poster') { pudar(0, 0, 0, 1.2 * u, [[0, .5], [1, 0]]); pudar(0, y, 0, y + h, [[.58, 0], [.88, .82], [1, 1]]); }
   else { const g = t.gelap; pudar(0, 0, 0, .95 * u, [[0, g ? .62 : .8], [.55, g ? .5 : .68], [1, 0]]); pudar(x, 0, x + w, 0, g ? [[0, 1], [.2, .72], [.5, .12], [1, 0]] : [[0, 1], [.35, .84], [.62, .12], [1, 0]]); pudar(0, 0, 0, h, [[.55, 0], [1, 1]]); }
-  c.globalCompositeOperation = t.gelap || gelap || P?.data ? 'source-over' : 'multiply'; c.drawImage(L, 0, 0); c.globalCompositeOperation = 'source-over';
+  c.globalCompositeOperation = t.gelap || gelap || P?.data || P?.foto ? 'source-over' : 'multiply'; c.drawImage(L, 0, 0); c.globalCompositeOperation = 'source-over';
   if (sus === 'bulat') { c.strokeStyle = t.amb; c.lineWidth = .045 * u; c.beginPath(); c.arc(x + w / 2, y + h / 2, w / 2 + .1 * u, 2.6, 6.9); c.stroke(); c.lineWidth = .012 * u; c.beginPath(); c.arc(x + w / 2, y + h / 2, w / 2 + .22 * u, 3.1, 5.9); c.stroke(); }
   if (sus === 'condong') { c.fillStyle = t.red; c.beginPath(); c.moveTo(0, y + .8 * u); c.lineTo(W, y - .15 * u); c.lineTo(W, y - .03 * u); c.lineTo(0, y + .95 * u); c.fill(); }
 }

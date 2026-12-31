@@ -48,3 +48,4 @@ dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,9
 @media(max-width:899px){body[data-tab=lokaliti] #badan{display:flex;flex-direction:column}body[data-tab=lokaliti] #lok{order:-1;display:flex;overflow-x:auto;gap:14px;padding:14px 16px 4px;justify-content:safe center}#lok .hal{flex:none;width:min(74vw,320px)}}
 @media(max-width:620px){nav button{flex:none!important;padding:8px 10px}}
 #badan.penuh aside{display:none}
+.foto{grid-column:1/-1;margin:6px 0 12px;font-size:15px;padding:14px}

@@ -4,7 +4,15 @@ export const ADEGAN = {
   banjir: { n: 'Banjir malam', gelap: 1 }, darah: { n: 'Salur darah', gelap: 1 }, makmal: { n: 'Makmal' }, jentik: { n: 'Jentik-jentik', gelap: 1 },
   taman: { n: 'Taman perumahan' }, paru: { n: 'X-ray paru-paru', gelap: 1 }, ppe: { n: 'Petugas PPE', gelap: 1 }, tikus: { n: 'Tikus longkang', gelap: 1 },
   peta: { n: 'Peta 3D Segamat', data: 1 }, kota: { n: 'Kota statistik', data: 1 },
+  // Foto: satu fail img/foto-<nama>.jpg. f: titik fokus [x, y, besarkan] bagi sudut 1, 2 dan 3. cari: kenal fail melalui namanya.
+  fotofogging: { n: 'Foto fogging', foto: 1, naik: .2, f: [[.35, .47], [.5, .67], [.3, .42, 1.3]], cari: /fogging/i },
+  fotogotong: { n: 'Foto gotong-royong', foto: 1, naik: .16, f: [[.6, .33], [.7, .47], [.25, .46]], cari: /gotong|drain|longkang/i },
+  fotonyamuk: { n: 'Foto nyamuk Aedes', foto: 1, f: [[.45, .42], [.5, .42, 1.25], [.3, .5, 1.3]], cari: /nyamuk|macro|aedes/i },
+  fotolarva: { n: 'Foto jentik-jentik', foto: 1, naik: .27, f: [[.6, .58], [.55, .62, 1.3], [.4, .4]], cari: /larva|jentik/i },
+  fotoperiksa: { n: 'Foto periksa pembiakan', foto: 1, f: [[.55, .3], [.6, .7], [.55, .52]], cari: /periksa|inspection/i },
+  fotojiran: { n: 'Foto bersih kejiranan', foto: 1, naik: .14, f: [[.5, .42], [.75, .53], [.2, .42, 1.15]], cari: /jiran|neighbou?rhood/i },
 };
+export const urlFoto = k => `img/foto-${k.slice(4)}.jpg`, FOTO = Object.entries(ADEGAN).filter(([, a]) => a.foto).map(([k, a]) => ({ k, u: urlFoto(k), ...a }));
 export const pecah = s => { const m = /^([a-z]+)-(\d)(m?)$/.exec(s || ''); return m && ADEGAN[m[1]] ? { nama: m[1], sudut: +m[2], cermin: !!m[3], ...ADEGAN[m[1]] } : null; };
 
 // ---------- Data semasa untuk peta dan kota ----------
