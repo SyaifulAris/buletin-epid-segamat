@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Buletin Epid Segamat</title>
-<meta name="claude:search" content="Penjana buletin epidemiologi mingguan. Muat naik line listing eDengue, Epid 203, melioidosis, AGE dan PUI MERS, pilih satu daripada 20 templat latar, sunting teks, kemudian muat turun buletin A4 sebagai PowerPoint, PDF atau gambar. Termasuk poster hebahan penyakit berjangkit.">
+<meta name="claude:search" content="Penjana buletin epidemiologi mingguan. Muat naik line listing eDengue, Epid 203, melioidosis, AGE dan PUI MERS, pilih satu daripada 20 templat latar, sunting teks, kemudian muat turun buletin A4 sebagai PowerPoint, PDF atau gambar. Termasuk poster hebahan penyakit berjangkit dan poster lokaliti kes denggi dengan 20 latar bergambar.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -20,17 +20,19 @@
   <div class="eksport"><button id="b-ppt" type="button">PowerPoint</button><button id="b-pdf" type="button">PDF</button><button id="b-jpg" type="button">Gambar</button></div>
 </header>
 <nav aria-label="Menu utama">
-  <button data-tab="buletin" type="button">Buletin</button><button data-tab="latar" type="button">Latar</button><button data-tab="poster" type="button">Poster</button><button data-tab="data" type="button">Kemas kini</button><button data-tab="tetapan" type="button">Tetapan</button>
+  <button data-tab="buletin" type="button">Buletin</button><button data-tab="latar" type="button">Latar</button><button data-tab="poster" type="button">Poster</button><button data-tab="lokaliti" type="button">Lokaliti denggi</button><button data-tab="data" type="button">Kemas kini</button><button data-tab="tetapan" type="button">Tetapan</button>
 </nav>
 <div id="badan">
   <aside>
     <section id="t-latar" hidden><h2>Pilih latar</h2><p class="ket">20 templat. Klik untuk tukar seluruh buletin, termasuk PowerPoint dan PDF.</p><div id="senarai-tema"></div></section>
     <section id="t-poster" hidden></section>
+    <section id="t-lokaliti" hidden></section>
     <section id="t-data" hidden></section>
     <section id="t-tetapan" hidden></section>
     <section id="t-sunting" hidden></section>
   </aside>
   <main id="hal" aria-label="Pratonton buletin"></main>
+  <main id="lok" aria-label="Pratonton poster lokaliti" hidden></main>
 </div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

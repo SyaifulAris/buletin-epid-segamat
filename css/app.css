@@ -12,7 +12,7 @@ nav{background:var(--dakwat);display:flex;gap:2px;padding:0 10px;overflow-x:auto
 nav button{background:none;color:#D9CFCA;border-radius:9px 9px 0 0;flex:none}nav button[aria-current]{background:var(--latar);color:var(--dakwat)}
 #badan{display:grid;grid-template-columns:minmax(0,1fr)}
 aside{background:var(--kad);padding:20px 18px 28px}
-#hal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px;padding:20px 16px calc(40px + env(safe-area-inset-bottom));align-content:start}
+#hal,#lok{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px;padding:20px 16px calc(40px + env(safe-area-inset-bottom));align-content:start}
 .hal{margin:0}.hal>button{display:block;width:100%;padding:0;background:#fff;border-radius:3px;overflow:hidden;aspect-ratio:8.268/11.693;box-shadow:0 2px 14px rgba(30,15,10,.2)}.hal canvas{display:block;width:100%;height:100%}
 .hal[data-pilih] >button{outline:4px solid var(--merah);outline-offset:3px}
 .hal figcaption{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:7px;gap:8px}.hal figcaption button{min-height:36px;padding:4px 10px;background:var(--kad);font-size:13.5px}
@@ -30,9 +30,9 @@ label{display:block;font-weight:600;font-size:14.5px;margin:12px 0 4px}input:not
 dialog{border:0;border-radius:16px;padding:24px;max-width:430px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.4)}dialog::backdrop{background:rgba(20,8,6,.6)}dialog .utama,dialog .kedua{margin-top:8px}progress{width:100%;accent-color:var(--merah)}
 dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,96vw)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dakwat);color:#fff;border-radius:10px;padding:11px 18px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:9}#toast.ada{opacity:1}
-@media(min-width:900px){#badan{grid-template-columns:390px minmax(0,1fr)}aside{position:sticky;top:44px;height:calc(100dvh - 44px);overflow-y:auto;border-right:1px solid var(--garis)}#badan.penuh{grid-template-columns:minmax(0,1fr)}#hal{padding:26px}}
+@media(min-width:900px){#badan{grid-template-columns:390px minmax(0,1fr)}aside{position:sticky;top:44px;height:calc(100dvh - 44px);overflow-y:auto;border-right:1px solid var(--garis)}#badan.penuh{grid-template-columns:minmax(0,1fr)}#hal,#lok{padding:26px}}
 @media(max-width:899px){aside:not(:has(section:not([hidden]))){display:none}body:not([data-tab=buletin]):not([data-tab=sunting]) #hal{padding-top:26px}}
-@media(max-width:520px){.eksport{width:100%}.eksport button{flex:1;padding:8px}nav{padding:0 4px}nav button{flex:1;padding:8px 7px;font-size:14.5px}#hal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.eksport{width:100%}.eksport button{flex:1;padding:8px}nav{padding:0 4px}nav button{flex:1;padding:8px 7px;font-size:14.5px}#hal,#lok{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:899px){body[data-tab=sunting] #badan{display:flex;flex-direction:column}body[data-tab=sunting] #hal{order:-1;display:block;padding:14px 16px!important}body[data-tab=sunting] .hal{width:min(62vw,270px);margin:auto}body[data-tab=sunting] .hal:not([data-pilih]){display:none}}
 @media(max-width:520px){nav button{white-space:nowrap;font-size:14px;padding:8px 5px}}
@@ -42,3 +42,8 @@ dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,9
 .gb i,.gb img,.gb canvas{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background-color:rgba(128,128,128,.16);font-style:normal;margin-bottom:4px}
 .gb .kecil{background-image:url(../seni/kecil.webp);background-size:300% 800%}
 .gb[aria-pressed=true] i,.gb[aria-pressed=true] img,.gb[aria-pressed=true] canvas{outline:3px solid #D3141A;outline-offset:2px}
+#lok{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),640px));justify-content:center}
+.latar20{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}.latar20 .tema{align-self:start;font-size:13px;line-height:1.25}
+.logo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.logo2 .pilih{padding:10px 8px;font-size:13.5px;border-width:1.5px}.logo2 .ada{border-style:solid}.logo2 .ada small{color:var(--hijau);font-weight:700}
+@media(max-width:899px){body[data-tab=lokaliti] #badan{display:flex;flex-direction:column}body[data-tab=lokaliti] #lok{order:-1;display:flex;overflow-x:auto;gap:14px;padding:14px 16px 4px;justify-content:safe center}#lok .hal{flex:none;width:min(74vw,320px)}}
+@media(max-width:620px){nav button{flex:none!important;padding:8px 10px}}
