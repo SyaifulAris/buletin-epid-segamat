@@ -1,9 +1,9 @@
-import { TEMA, cariTema, semakImej, pasangImej, TIADA } from './tema.js';
-import { ADEGAN, lukisData } from './adegan.js';
+import { TEMA, cariTema, semakImej, semakFoto, adaFoto, pasangImej, GANTI, TIADA } from './tema.js';
+import { ADEGAN, FOTO, lukisData } from './adegan.js';
 import { muatFon, keKanvas, kePDF } from './lukis.js';
 import { binaBuletin } from './halaman.js';
 import { bina, kemasSejarah, kemasMukim, julatPenuh, RINGKAS, den, pbj } from './model.js';
-import { LATAR, TEKS, cariLatar, lokAsal, binaLokaliti, senaraiAsal, tarikhAsal } from './lokaliti.js';
+import { latarAda, TEKS, cariLatar, lokAsal, binaLokaliti, senaraiAsal, tarikhAsal } from './lokaliti.js';
 import { INFO, TOPIK, topikDari } from './poster.js';
 import { ambil, simpan, padamSemua, dariApp } from './stor.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -19,6 +19,7 @@ const zSimpan = () => ({ tema: Z.tema, ov: Z.ov, gambar: Z.gambar, poster: Z.pos
 async function mula() {
   const j = u => fetch(u).then(r => r.json()); let ad; pasangImej(await ambil('imej')); [asas, geo, G, ad] = await Promise.all([j('data/asas-buletin.json'), j('data/mukim.json'), j('data/lokaliti.json'), j('data/asas.json'), muatFon(), semakImej()]); asas.asasDenggi = ad;
   const z = await ambil('z'); if (z) Object.assign(Z, z, { lok: { ...lokAsal(), ...z.lok } }); tet = { ...TET, paras: asas.paras, wabak: asas.wabak, ...(await ambil('tet') || {}) }; sejarah = await ambil('sejarah') || bungkus(asas.mingguan); mukimSejarah = await ambil('mukimSejarah') || {}; M = await ambil('M') || bungkus(asas.contoh);
+  const sf = semakFoto(); if (/^foto/.test(Z.tema) || /^f-/.test(Z.lok.latar) || Object.values(Z.gambar).some(g => /^foto/.test(g))) await sf; else sf.then(() => { kunciTema = kunciLok = ''; panel(); });
   window.claude?.use?.('downloads').then(d => muatTurun = d).catch(() => {});
   ikat(); tab(Z.tab); await bangun(); if ('serviceWorker' in navigator && isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
@@ -43,9 +44,9 @@ let kunciTema = '';
 async function pLatar() {
   const k = kunciME() + M.dijana + JSON.stringify(Z.ov[kunciME()] || {}), e = $('#senarai-tema');
   if (k === kunciTema && e.children.length) { $$('.tema').forEach(b => b.setAttribute('aria-pressed', b.dataset.tema === Z.tema)); return; } kunciTema = k;
-  const kad = t => `<button type="button" class="tema" data-tema="${t.id}" aria-pressed="${t.id === Z.tema}"><canvas></canvas>${esc(t.nama)}</button>`, A = TEMA.filter(t => t.adegan), O = TEMA.filter(t => !t.adegan);
-  e.innerHTML = `<h3>Bergambar: setiap halaman ada gambar</h3>${A.map(kad).join('')}<h3>Organisma 3D: tukar warna dan corak</h3>${O.map(kad).join('')}`;
-  for (const t of [...A, ...O]) { if (kunciTema !== k) return; const h = (await binaBuletin({ ...bahan(t, []), gambar: {}, tet: { ...tet, sorok: [] } })).hal[0]; await keKanvas(h, $(`[data-tema="${t.id}"] canvas`), 280, 50); await new Promise(r => setTimeout(r)); }
+  const kad = t => `<button type="button" class="tema" data-tema="${t.id}" aria-pressed="${t.id === Z.tema}"><canvas></canvas>${esc(t.nama)}</button>`, F = TEMA.filter(t => /^foto/.test(t.id) && adaFoto(t.id)), A = TEMA.filter(t => t.adegan && !/^foto/.test(t.id)), O = TEMA.filter(t => !t.adegan);
+  e.innerHTML = `${F.length ? `<h3>Foto sebenar: gambar penuh pada muka depan</h3>${F.map(kad).join('')}` : ''}${fotoHTML()}<h3>Bergambar: setiap halaman ada gambar</h3>${A.map(kad).join('')}<h3>Organisma 3D: tukar warna dan corak</h3>${O.map(kad).join('')}`;
+  for (const t of [...F, ...A, ...O]) { if (kunciTema !== k) return; const h = (await binaBuletin({ ...bahan(t, []), gambar: {}, tet: { ...tet, sorok: [] } })).hal[0]; await keKanvas(h, $(`[data-tema="${t.id}"] canvas`), 280, 50); await new Promise(r => setTimeout(r)); }
 }
 // ---------- Poster ----------
 function pPoster() {
@@ -64,6 +65,7 @@ async function paparLok() {
   if (e.children.length !== LH.length) e.innerHTML = LH.map((h, i) => `<figure class="hal"><button type="button" data-besar="${h.id}" aria-label="Besarkan ${esc(h.nama)}"><canvas></canvas></button><figcaption><span>${esc(h.nama)}</span><button type="button" data-pg="${h.id}">Kongsi gambar</button></figcaption></figure>`).join('');
   for (const [i, h] of LH.entries()) { if (v !== vLok) return; const c = e.children[i]?.querySelector('canvas'); if (c) await keKanvas(h, c, Math.min(1300, Math.max(560, c.clientWidth * Math.min(2, devicePixelRatio || 1))), 130); }
 }
+const susunLatar = () => latarAda().sort((a, b) => !!b.foto - !!a.foto);
 const meLok = () => Z.lok.me[kunciME()] ||= {};
 async function pLokaliti() {
   const K = Z.lok, m = K.me[kunciME()] || {}, k = kunciME() + M.dijana, e = $('#t-lokaliti'), asal = senaraiAsal(M, K.mukim), ada = !!M.denggi?.lokK;
@@ -74,15 +76,21 @@ async function pLokaliti() {
   <button type="button" class="pautan" id="l-semula"${m.senarai == null && m.tarikh == null ? ' hidden' : ''}>Guna semula senarai dan tarikh asal ME ${M.me}</button>
   <label for="l-tarikh">Tarikh</label><input id="l-tarikh" data-lok="tarikh" value="${esc(m.tarikh ?? tarikhAsal(M))}">
   <div style="margin-top:12px"><label class="semak"><input type="checkbox" data-lokc="kes"${K.kes ? ' checked' : ''}> Papar bilangan kes setiap lokaliti</label>${ada ? `<label class="semak"><input type="checkbox" data-lokc="mukim"${K.mukim ? ' checked' : ''}> Tambah nama mukim</label>` : ''}<label class="semak"><input type="checkbox" data-lokc="dalam"${K.dalam ? ' checked' : ''}> Masukkan poster ini dalam buletin juga</label></div>
-  <h3>Latar poster</h3><div id="l-latar" class="latar20">${LATAR.map(l => `<button type="button" class="tema" data-ll="${l.id}" aria-pressed="${K.latar === l.id}"><canvas></canvas>${esc(l.nama)}</button>`).join('')}</div>
+  <h3>Latar poster</h3>${fotoHTML()}<div id="l-latar" class="latar20">${susunLatar().map(l => `<button type="button" class="tema" data-ll="${l.id}" aria-pressed="${K.latar === l.id}"><canvas></canvas>${esc(l.nama)}</button>`).join('')}</div>
   <label class="pilih" style="margin-top:14px">${K.foto ? 'Tukar gambar sendiri' : 'Guna gambar sendiri'}<small>JPG atau PNG, contohnya gambar aktiviti. Disimpan dalam peranti ini sahaja.</small><input type="file" accept="image/*" id="l-foto" hidden></label>${K.foto ? `<button type="button" class="pautan" data-ll="foto">Guna gambar sendiri yang disimpan</button>` : ''}
   <h3>Teks lain</h3>${[['t1', 'Tajuk kecil'], ['t2', 'Tajuk besar'], ['mesej', 'Mesej utama', 2], ['slogan', 'Slogan'], ['pejabat', 'Nama pejabat']].map(([a, n, r]) => `<label for="l-${a}">${n}</label>${r ? `<textarea id="l-${a}" data-lokt="${a}" rows="${r}">${esc(K.teks[a] ?? TEKS[a])}</textarea>` : `<input id="l-${a}" data-lokt="${a}" value="${esc(K.teks[a] ?? TEKS[a])}">`}`).join('')}
   ${logoHTML()}`;
-  for (const l of LATAR) { if (kunciLok !== k || Z.tab !== 'lokaliti') { kunciLok = ''; return; } const c = $(`#l-latar [data-ll="${l.id}"] canvas`); if (c) try { await keKanvas(binaLokaliti({ M, lok: K, idLatar: l.id })[0], c, 260, 46); } catch (x) { console.error(x); } await new Promise(r => setTimeout(r)); }
+  for (const l of susunLatar()) { if (kunciLok !== k || Z.tab !== 'lokaliti') { kunciLok = ''; return; } const c = $(`#l-latar [data-ll="${l.id}"] canvas`); if (c) try { await keKanvas(binaLokaliti({ M, lok: K, idLatar: l.id })[0], c, 260, 46); } catch (x) { console.error(x); } await new Promise(r => setTimeout(r)); }
 }
 // Logo dan kod QR: dikenali melalui nama fail, atau dipilih satu persatu
 const LOGO = [['img/kkm.png', 'Logo KKM', /kkm|jata/i], ['img/membantu.png', 'Logo Kami Sedia Membantu', /membantu|sedia/i], ['img/rakan.png', 'Logo rakan (kulit belakang)', /rakan/i], ['img/qr-fb.png', 'Kod QR Facebook', /fb|facebook/i], ['img/qr-tiktok.png', 'Kod QR TikTok', /tiktok/i], ['img/notifikasi.jpg', 'Senarai penyakit notifikasi', /notifi/i]];
 const logoHTML = () => `<h3>Logo dan kod QR</h3><p class="ket">${TIADA.size ? 'Belum ada: ' + LOGO.filter(l => TIADA.has(l[0])).map(l => l[1]).join(', ') + '. Pilih sekali sahaja, app akan mengingatinya dalam peranti ini.' : 'Semua logo sudah ada. Pilih fail jika mahu menukarnya.'}</p><div class="logo2">${LOGO.map(([u, n]) => `<label class="pilih${TIADA.has(u) ? '' : ' ada'}">${n}<small>${TIADA.has(u) ? 'belum ada' : 'ada'}</small><input type="file" accept="image/*" multiple data-logo="${u}" hidden></label>`).join('')}</div>`;
+// Foto templat yang belum ada pada laman: boleh dipilih terus (disimpan dalam peranti)
+const fotoHTML = () => { const x = FOTO.filter(f => TIADA.has(f.u)); return x.length ? `<label class="pilih foto">Tambah ${x.length} foto templat<small>Pilih serentak: ${x.map(f => f.u.slice(4)).join(', ')}</small><input type="file" accept="image/*" multiple data-foto="1" hidden></label>` : ''; };
+async function terimaFoto(files) {
+  const o = await ambil('imej') || {}; let n = 0; for (const f of files) { const s = FOTO.find(x => x.cari.test(f.name)); if (!s) continue; const im = await createImageBitmap(f), k = Math.min(1, 1400 / im.width), K = document.createElement('canvas'); K.width = Math.round(im.width * k); K.height = Math.round(im.height * k); K.getContext('2d').drawImage(im, 0, 0, K.width, K.height); o[s.u] = K.toDataURL('image/jpeg', .87); n++; }
+  if (!n) throw new Error('Nama fail tidak dikenali. Guna fail foto-*.jpg yang diberi.'); await simpan('imej', o); pasangImej(o); kunciLok = kunciTema = ''; await bangun(); toast(`${n} foto templat ditambah`);
+}
 async function terimaLogo(files, u) {
   const o = await ambil('imej') || {}; for (const f of files) { const s = files.length > 1 ? LOGO.find(l => l[2].test(f.name))?.[0] : u; if (!s) continue; const im = await createImageBitmap(f), jpg = /\.jpg$/.test(s), k = Math.min(1, (jpg ? 1600 : 700) / Math.max(im.width, im.height)), K = document.createElement('canvas'); K.width = Math.round(im.width * k); K.height = Math.round(im.height * k); const c = K.getContext('2d'); if (jpg) { c.fillStyle = '#fff'; c.fillRect(0, 0, K.width, K.height); } c.drawImage(im, 0, 0, K.width, K.height); o[s] = K.toDataURL(jpg ? 'image/jpeg' : 'image/png', .9); }
   await simpan('imej', o); pasangImej(o); kunciLok = kunciTema = ''; await bangun(); toast('Logo disimpan');
@@ -155,10 +163,10 @@ function pSunting() {
 }
 // Galeri gambar latar bagi satu halaman
 function pilihGambar(h) {
-  const t = cariTema(Z.tema), kini = Z.gambar[h.id], b = (v, isi, n) => `<button type="button" class="gb" data-gb="${v}" aria-pressed="${(kini ?? '') === v}" title="${esc(n)}">${isi}<span>${esc(n)}</span></button>`, S = Object.entries(ADEGAN).filter(([, a]) => !a.data).map(([k]) => k);
+  const t = cariTema(Z.tema), kini = Z.gambar[h.id], b = (v, isi, n) => `<button type="button" class="gb" data-gb="${v}" aria-pressed="${(kini ?? '') === v}" title="${esc(n)}">${isi}<span>${esc(n)}</span></button>`, S = Object.entries(ADEGAN).filter(([, a]) => !a.data && !a.foto).map(([k]) => k);
   return `<h3>Gambar latar halaman ini</h3><p class="ket">Pilih gambar lain, atau guna gambar anda sendiri. Teks kekal boleh dibaca kerana gambar dipudarkan di belakangnya.</p>
   <label class="pilih">${kini?.startsWith('data:') ? 'Tukar gambar sendiri' : 'Guna gambar sendiri'}<small>JPG atau PNG. Disimpan dalam peranti ini sahaja.</small><input type="file" accept="image/*" id="f-gambar" hidden></label>
-  <div class="galeri">${b('', '<i>Asal</i>', 'Asal templat')}${b('tiada', '<i>Tiada</i>', 'Corak sahaja')}${S.flatMap((k, r) => [1, 2, 3].map(s => b(`${k}-${s}`, `<i class="kecil" style="background-position:${(s - 1) * 50}% ${r / 7 * 100}%"></i>`, `${ADEGAN[k].n} ${s}`))).join('')}${['peta', 'kota'].flatMap(k => [1, 2, 3].map(s => b(`${k}-${s}`, `<canvas data-kg="${k}-${s}"></canvas>`, `${ADEGAN[k].n} ${s}`))).join('')}${[['nyamuk', 'Nyamuk'], ['bakteria', 'Bakteria'], ['lepto', 'Leptospira'], ['virus', 'Virus']].map(([k, n]) => b(k, `<img src="seni/${t.art}-${k}.webp" alt="" loading="lazy">`, n)).join('')}</div>`;
+  <div class="galeri">${b('', '<i>Asal</i>', 'Asal templat')}${b('tiada', '<i>Tiada</i>', 'Corak sahaja')}${FOTO.filter(f => !TIADA.has(f.u)).map(f => b(f.k + '-1', `<img src="${GANTI[f.u] || f.u}" alt="" loading="lazy">`, f.n)).join('')}${S.flatMap((k, r) => [1, 2, 3].map(s => b(`${k}-${s}`, `<i class="kecil" style="background-position:${(s - 1) * 50}% ${r / 7 * 100}%"></i>`, `${ADEGAN[k].n} ${s}`))).join('')}${['peta', 'kota'].flatMap(k => [1, 2, 3].map(s => b(`${k}-${s}`, `<canvas data-kg="${k}-${s}"></canvas>`, `${ADEGAN[k].n} ${s}`))).join('')}${[['nyamuk', 'Nyamuk'], ['bakteria', 'Bakteria'], ['lepto', 'Leptospira'], ['virus', 'Virus']].map(([k, n]) => b(k, `<img src="seni/${t.art}-${k}.webp" alt="" loading="lazy">`, n)).join('')}</div>`;
 }
 async function tukarGambar(id, v) { if (v) Z.gambar[id] = v; else delete Z.gambar[id]; await simpanZ(); await bangun(); }
 let tundaan; function tulis(id, v) { const k = kunciME(), h = B.hal.find(x => x.id === pilih), o = h?.L.find(z => z.id === id), O = Z.ov[k] ??= {}; if (o && v === o.asal) delete O[id]; else O[id] = v; clearTimeout(tundaan); tundaan = setTimeout(async () => { await simpanZ(); const ids = B.hal.map(x => x.id).join(), b = await bina1(cariTema(Z.tema)); if (b.hal.map(x => x.id).join() !== ids) return bangun(); B = b; const e = $(`.hal[data-id="${pilih}"] canvas`), hh = B.hal.find(x => x.id === pilih); if (e && hh) keKanvas(hh, e, Math.max(420, e.clientWidth * Math.min(2, devicePixelRatio)), 110); }, 350); }
@@ -205,6 +213,7 @@ function ikat() {
     else if (t.id === 'p-bil') { Z.poster.bil = +t.value; await simpanZ(); bangun(); } else if (t.id === 'p-auto') { if (!t.checked) posterSah().forEach((p, i) => Z.poster.p[i].topik = p.topik); Z.poster.auto = t.checked; await buangOvPoster(); bangun(); }
     else if (d.pj) { Z.poster.p[d.pj].jenis = t.value; await buangOvPoster(); bangun(); } else if (d.pt) { Z.poster.p[d.pt].topik = t.value; await buangOvPoster(); bangun(); }
     else if (t.id === 'f-gambar') { const im = await createImageBitmap(t.files[0]), s = Math.min(1, 1600 / Math.max(im.width, im.height)), K = document.createElement('canvas'); K.width = Math.round(im.width * s); K.height = Math.round(im.height * s); const c = K.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, K.width, K.height); c.drawImage(im, 0, 0, K.width, K.height); await tukarGambar(pilih, K.toDataURL('image/jpeg', .86)); toast('Gambar anda digunakan pada halaman ini'); }
+    else if (d.foto) await terimaFoto([...t.files]);
     else if (d.logo) await terimaLogo([...t.files], d.logo);
     else if (d.lokc) { Z.lok[d.lokc] = t.checked; await simpanZ(); if (d.lokc === 'mukim' && meLok().senarai == null) $('#l-senarai').value = senaraiAsal(M, t.checked); if (d.lokc === 'dalam') await bangun(); else lokBerubah(1); }
     else if (t.id === 'l-foto') { const im = await createImageBitmap(t.files[0]), s = Math.min(1, 1600 / Math.max(im.width, im.height)), K = document.createElement('canvas'); K.width = Math.round(im.width * s); K.height = Math.round(im.height * s); const c = K.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, K.width, K.height); c.drawImage(im, 0, 0, K.width, K.height); Z.lok.foto = K.toDataURL('image/jpeg', .86); await pilihLatarLok('foto'); toast('Gambar anda digunakan pada poster'); }
