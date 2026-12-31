@@ -1,5 +1,5 @@
 // Enjin halaman: satu senarai bentuk (inci) dilukis ke kanvas (pratonton, JPG) atau PDF (teks sebenar).
-import { MW, MH, muatImej } from './tema.js';
+import { MW, MH, muatImej, GANTI } from './tema.js';
 const FON = { m: 'Anton', b: 'Carlito Tebal', i: 'Carlito Condong', n: 'Carlito' };
 const fonRun = r => r.m ? 'm' : r.b ? 'b' : r.i ? 'i' : 'n';
 const uk = document.createElement('canvas').getContext('2d');
@@ -103,5 +103,5 @@ export async function kePDF(hals, tajuk, maju) {
 const kun = new Map(); const kunci = u => { if (!kun.has(u)) kun.set(u, kun.size); return kun.get(u); };
 const dataCache = new Map();
 export async function imejData(u) { // kembalikan data URL
-  if (u.startsWith('data:')) return u; if (!dataCache.has(u)) dataCache.set(u, (async () => { const b = await (await fetch(u)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); })()); return dataCache.get(u);
+  if (u.startsWith('data:')) return u; if (GANTI[u]) return GANTI[u]; if (!dataCache.has(u)) dataCache.set(u, (async () => { const b = await (await fetch(u)).blob(); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); })()); return dataCache.get(u);
 }

@@ -33,7 +33,7 @@ export function bina({ D, S, A, asas, sejarah, mukimSejarah = {} }) {
     const k = S.kes.filter(x => x.me <= me), lp = mukimSejarah[tahun - 1], mk = {};
     A.mukim.forEach(m => { mk[m.mukim] = { kini: k.filter(x => x.mukim === m.mukim).length, lalu: lp ? (lp[m.mukim] || []).slice(0, me).reduce((a, b) => a + (b || 0), 0) : (asas.asasDenggi.mukim_tahunan[m.mukim]?.[tahun - 1] ?? 0) }; });
     const mati = k.filter(x => x.mati).length, k4 = {}; k.filter(x => x.me > me - 4).forEach(x => k4[x.mukim] = (k4[x.mukim] || 0) + 1);
-    denggi = { jumlah: k.length, mati, inputMaks: S.meta.inputMaks, nota: `Data input hingga ${den.fmtTarikh(S.meta.inputMaks)}`, mukim: mk, laluPenuh: !lp, lok: [...new Set(k.filter(x => x.me === me).map(x => x.lokaliti).filter(Boolean))].map(pbj.tajuk), k4: Object.entries(k4).sort((a, b) => b[1] - a[1]), kluster: A.kluster.filter(c => c.aktif).map(c => ({ n: c.n, mukim: c.mukim })) };
+    denggi = { jumlah: k.length, mati, inputMaks: S.meta.inputMaks, nota: `Data input hingga ${den.fmtTarikh(S.meta.inputMaks)}`, mukim: mk, laluPenuh: !lp, lok: [...new Set(k.filter(x => x.me === me).map(x => x.lokaliti).filter(Boolean))].map(pbj.tajuk), lokK: kiraLok(k.filter(x => x.me === me)), k4: Object.entries(k4).sort((a, b) => b[1] - a[1]), kluster: A.kluster.filter(c => c.aktif).map(c => ({ n: c.n, mukim: c.mukim })) };
     const q = p.denggi ??= { ...kosong(), mg: k.filter(x => x.me === me).length, kum: k.length, kumLalu: A.jumlahLepas || 0, mgLalu: asas.asasDenggi.mingguan[tahun - 1]?.[me - 1] || 0 };
     if (D && q.kum !== k.length) semak.push({ tahap: 'info', teks: `Denggi: Epid 203 kumulatif ${q.kum}, eDengue ${k.length}. Jadual guna Epid 203; peta dan graf guna eDengue.` });
     if (mati > q.mati) { semak.push({ tahap: 'info', teks: `Kematian denggi: Epid 203 ${q.mati}, eDengue ${mati}. Buletin guna ${mati}.` }); q.mati = mati; }
@@ -41,6 +41,9 @@ export function bina({ D, S, A, asas, sejarah, mukimSejarah = {} }) {
   if (!D) semak.unshift({ tahap: 'awas', teks: 'Fail Epid 203, AGE dan lain-lain tiada: hanya data denggi dijana.' });
   return { tahun, me, p, denggi, semak, dijana: Date.now() };
 }
+
+// Lokaliti minggu semasa: [nama, mukim, bilangan kes], paling banyak kes dahulu (tiada maklumat pesakit)
+function kiraLok(k) { const o = new Map(); k.forEach(x => { if (!x.lokaliti) return; const n = pbj.tajuk(x.lokaliti), r = o.get(n) || [n, x.mukim, 0]; r[2]++; o.set(n, r); }); return [...o.values()].sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0])); }
 
 // Kemas kini sejarah mingguan daripada fail semasa (kiraan agregat sahaja)
 export function kemasSejarah(sj, { D, S }) {

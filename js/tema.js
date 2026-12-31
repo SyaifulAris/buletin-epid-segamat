@@ -63,8 +63,10 @@ Object.assign(CORAK, {
 
 // ---------- Komposit imej latar satu halaman ----------
 const imejCache = new Map();
+export const GANTI = {}; // logo dan kod QR yang dipilih pengguna (disimpan dalam peranti)
+export const pasangImej = o => { for (const [k, v] of Object.entries(o || {})) { GANTI[k] = v; imejCache.delete(k); TIADA.delete(k); } };
 export function muatImej(url) {
-  if (!imejCache.has(url)) imejCache.set(url, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { imejCache.delete(url); no(new Error('Imej gagal dimuat: ' + url.slice(0, 60))); }; i.src = url; }));
+  if (!imejCache.has(url)) imejCache.set(url, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { imejCache.delete(url); no(new Error('Imej gagal dimuat: ' + url.slice(0, 60))); }; i.src = GANTI[url] || url; }));
   return imejCache.get(url);
 }
 // Imej logo/QR/senarai adalah pilihan: jika fail tiada dalam folder img, ia ditinggalkan sahaja

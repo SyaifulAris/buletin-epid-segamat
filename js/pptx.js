@@ -7,14 +7,14 @@ export async function kePPTX(hals, t, tajuk, maju) {
   P.theme = { headFontFace: 'Impact', bodyFontFace: 'Calibri' };
   const contoh = hals.find(x => x.induk), objek = [];
   if (contoh) for (const o of contoh.L.filter(o => o.induk)) if (o.k === 'txt' && !o.noHal) objek.push({ text: { text: o.p.map(r => r.map(z => z.t).join('')).join('\n'), options: { ...kotak(o), fontSize: o.s, bold: !!o.b, color: h(o.p[0][0].b ? o.p[0][0].c : o.c), fontFace: 'Calibri', objectName: o.nama || 'Kepala' } } });
-  P.defineSlideMaster({ title: 'KANDUNGAN', background: { data: await latar(t, null, null) }, objects: [...objek, { placeholder: { options: { name: 'title', type: 'title', x: .55, y: .95, w: MW - 1.1, h: 1.35, fontFace: 'Impact', fontSize: 36, color: h(t.tx), align: 'left', valign: 'top', margin: 0 }, text: '' } }], slideNumber: { x: MW - 1.55, y: MH - .5, w: 1, h: .25, align: 'right', fontSize: 10, bold: true, color: h(t.tx), fontFace: 'Calibri', margin: 0 } });
+  P.defineSlideMaster({ title: 'KANDUNGAN', background: contoh ? { data: await latar(t, null, null) } : { color: h(t.bg) }, objects: [...objek, { placeholder: { options: { name: 'title', type: 'title', x: .55, y: .95, w: MW - 1.1, h: 1.35, fontFace: 'Impact', fontSize: 36, color: h(t.tx), align: 'left', valign: 'top', margin: 0 }, text: '' } }], slideNumber: { x: MW - 1.55, y: MH - .5, w: 1, h: .25, align: 'right', fontSize: 10, bold: true, color: h(t.tx), fontFace: 'Calibri', margin: 0 } });
   P.defineSlideMaster({ title: 'KOSONG', background: { color: h(t.bg) } });
   for (let i = 0; i < hals.length; i++) {
     maju?.(i + 1, hals.length); const H = hals[i], s = P.addSlide({ masterName: H.induk ? 'KANDUNGAN' : 'KOSONG' }); if (H.seni || !H.induk) s.background = { data: await H.latar() };
     if (H.nota) s.addNotes(H.nota);
     for (const o of H.L) {
       if (o.induk) continue; const nm = o.nama ? { objectName: o.nama } : {}, isiF = o.f ? { fill: { color: h(o.f), transparency: Math.round((1 - (o.a ?? 1)) * 100) } } : {}, tepi = o.gc ? { line: { color: h(o.gc), width: 1.2 } } : {};
-      if (o.k === 'txt') { if (o.tajuk) s.addText(run(o), { placeholder: 'title', x: o.x, y: o.y, w: o.w, h: o.h || 1.35, fontFace: 'Impact', margin: 0, lineSpacingMultiple: o.ls || 1, valign: 'top', align: 'left' }); else s.addText(run(o), { ...kotak(o), isTextBox: true, ...nm }); }
+      if (o.k === 'txt') { if (o.tajuk && H.induk) s.addText(run(o), { placeholder: 'title', x: o.x, y: o.y, w: o.w, h: o.h || 1.35, fontFace: 'Impact', margin: 0, lineSpacingMultiple: o.ls || 1, valign: 'top', align: 'left' }); else s.addText(run(o), { ...kotak(o), isTextBox: true, ...nm }); }
       else if (o.k === 'rect') s.addShape(o.r ? 'roundRect' : 'rect', { x: o.x, y: o.y, w: o.w, h: o.h, ...isiF, ...tepi, ...(o.r ? { rectRadius: o.r } : {}), ...nm });
       else if (o.k === 'ell') s.addShape('ellipse', { x: o.x, y: o.y, w: o.w, h: o.w, ...isiF, ...tepi, ...nm });
       else if (o.k === 'poly') { const X = o.pts.map(p => p[0]), Y = o.pts.map(p => p[1]), x = Math.min(...X), y = Math.min(...Y); s.addShape('custGeom', { x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y, ...isiF, ...tepi, ...nm, points: [...o.pts.map((p, j) => ({ x: p[0] - x, y: p[1] - y, ...(j ? {} : { moveTo: true }) })), { close: true }] }); }
