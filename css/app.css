@@ -49,3 +49,5 @@ dialog img.besar{width:100%;border-radius:4px}dialog.lebar{max-width:min(900px,9
 @media(max-width:620px){nav button{flex:none!important;padding:8px 10px}}
 #badan.penuh aside{display:none}
 .foto{grid-column:1/-1;margin:6px 0 12px;font-size:15px;padding:14px}
+#b-pasang{flex-shrink:0;margin-left:8px;min-height:40px;padding:0 14px;border-radius:9px;border:1.5px solid #fff;background:transparent;color:#fff;font:600 14.5px/1 inherit;font-family:inherit;white-space:nowrap}#b-pasang[hidden]{display:none}.langkah{padding-left:20px;line-height:1.5}.langkah li{margin:8px 0}
+@media(max-width:640px){.jenama{width:100%}#b-pasang{margin-left:auto}}

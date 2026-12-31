@@ -16,12 +16,23 @@ const kunciME = () => `${M.tahun}-${M.me}`, toast = t => { const e = $('#toast')
 const bungkus = o => { try { return structuredClone(o); } catch { return JSON.parse(JSON.stringify(o)); } };
 const zSimpan = () => ({ tema: Z.tema, ov: Z.ov, gambar: Z.gambar, poster: Z.poster, lok: Z.lok }), simpanZ = () => simpan('z', zSimpan());
 
+// Pemasangan: guna tetingkap pelayar jika ada, jika tidak tunjuk langkah mengikut peranti
+let tawaran = null; const sudahPasang = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const butangPasang = () => { $('#b-pasang').hidden = !!window.claude || sudahPasang(); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; });
+addEventListener('appinstalled', () => { tawaran = null; $('#b-pasang').hidden = true; toast('App sudah dipasang'); });
+async function pasangApp() {
+  if (tawaran) { const t = tawaran; tawaran = null; await t.prompt(); return; }
+  const a = navigator.userAgent, ios = /iPhone|iPad/.test(a) || (/Mac/.test(a) && navigator.maxTouchPoints > 1), l = ios ? ['Buka laman ini dalam <b>Safari</b>.', 'Tekan ikon <b>Kongsi</b>, kemudian <b>Add to Home Screen</b>.'] : /Android/.test(a) ? ['Buka laman ini dalam <b>Chrome</b>, bukan dalam WhatsApp atau Facebook.', 'Tekan menu <b>⋮</b>, kemudian <b>Install app</b> atau <b>Add to Home screen</b>.'] : ['Buka laman ini dalam <b>Microsoft Edge</b> atau <b>Google Chrome</b>, bukan tetingkap InPrivate atau Incognito.', 'Edge: tekan <b>⋯</b>, <b>Apps</b> (atau <b>More tools</b> › <b>Apps</b>), kemudian <b>Install this site as an app</b>.', 'Chrome: tekan <b>⋮</b>, <b>Cast, save, and share</b>, kemudian <b>Install page as app</b>.', 'Jika pilihan itu tiada atau kelabu, pemasangan mungkin disekat oleh pentadbir IT. App masih boleh digunakan terus dalam pelayar.'];
+  const d = $('#dlg'); d.innerHTML = `<h2>Pasang app</h2><ol class="langkah">${l.map(x => `<li>${x}</li>`).join('')}</ol><button type="button" class="utama" data-tutup>Tutup</button>`; if (!d.open) d.showModal();
+}
+
 async function mula() {
   const j = u => fetch(u).then(r => r.json()); let ad; pasangImej(await ambil('imej')); [asas, geo, G, ad] = await Promise.all([j('data/asas-buletin.json'), j('data/mukim.json'), j('data/lokaliti.json'), j('data/asas.json'), muatFon(), semakImej()]); asas.asasDenggi = ad;
   const z = await ambil('z'); if (z) Object.assign(Z, z, { lok: { ...lokAsal(), ...z.lok } }); tet = { ...TET, paras: asas.paras, wabak: asas.wabak, ...(await ambil('tet') || {}) }; sejarah = await ambil('sejarah') || bungkus(asas.mingguan); mukimSejarah = await ambil('mukimSejarah') || {}; M = await ambil('M') || bungkus(asas.contoh);
   const sf = semakFoto(); if (/^foto/.test(Z.tema) || /^f-/.test(Z.lok.latar) || Object.values(Z.gambar).some(g => /^foto/.test(g))) await sf; else sf.then(() => { kunciTema = kunciLok = ''; panel(); });
   window.claude?.use?.('downloads').then(d => muatTurun = d).catch(() => {});
-  ikat(); tab(Z.tab); await bangun(); if ('serviceWorker' in navigator && isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
+  ikat(); butangPasang(); $('#b-pasang').addEventListener('click', pasangApp); tab(Z.tab); await bangun(); if ('serviceWorker' in navigator && isSecureContext && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 function posterSah() { const t = Z.poster; const top = B?.anc?.map(a => topikDari(a.id)).find(Boolean) || topikDari('denggi'); return t.p.slice(0, t.bil).map(p => ({ ...p, topik: t.auto ? top : p.topik })); }
 const bahan = (t, p) => ({ M, t, tet, ov: Z.ov[kunciME()] || {}, asas, sejarah, geo, gambar: Z.gambar, poster: p });

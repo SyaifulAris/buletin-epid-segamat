@@ -4,6 +4,10 @@ App web (PWA) untuk menjana buletin epidemiologi mingguan PKD Segamat daripada l
 
 **Buka app:** https://syaifularis.github.io/buletin-epid-segamat/
 
+## Pasang di Windows
+
+Buka app dalam Edge atau Chrome, tekan **Pasang app** di bahagian atas dan ikut arahan.
+
 ## Setiap minggu
 
 1. Buka **Kemas kini** dan pilih 5 fail serentak: eDengue (Kes Daftar), Epid 203, reten melioidosis, AGE-M.E dan PUI MERS-CoV.
